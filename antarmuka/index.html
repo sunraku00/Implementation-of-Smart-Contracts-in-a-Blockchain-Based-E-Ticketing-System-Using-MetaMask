@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TicketChain — Tiket Konser & Seminar Terdesentralisasi</title>
+  <meta name="description" content="Beli tiket konser dan seminar langsung di blockchain Ethereum. Aman, transparan, dan anti-calo dengan TicketChain DApp.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+  <!-- Ambient Background Glow Orbs -->
+  <div class="glow-bg-1"></div>
+  <div class="glow-bg-2"></div>
+
+  <!-- ─── Toast Notification Container ─── -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ─── App Shell ─────────────────────────────────────── -->
+  <div class="app-container">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════════ -->
+    <aside class="sidebar">
+      <div class="logo">
+        <i class="fa-solid fa-ticket logo-icon"></i>
+        <span>Ticket<span>Chain</span></span>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-tab="dashboard-tab">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Jelajahi Acara</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="my-tickets-tab" id="navMyTicketsBtn">
+          <i class="fa-solid fa-ticket-simple"></i>
+          <span>Tiket Saya</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="manage-tab">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Kelola Acara (EO)</span>
+        </a>
+        <a href="#" class="nav-item" data-tab="sandbox-tab">
+          <i class="fa-solid fa-flask"></i>
+          <span>Dev Sandbox</span>
+        </a>
+      </nav>
+
+      <!-- Wallet Connection Card -->
+      <div class="connection-card">
+        <div class="status-indicator-wrapper">
+          <span class="status-dot disconnected" id="statusDot"></span>
+          <span class="status-text" id="statusText">Terputus</span>
+        </div>
+        <div class="wallet-address-wrapper" id="walletAddressWrapper" style="display:none;">
+          <p class="wallet-label">Dompet Aktif</p>
+          <p class="wallet-address" id="walletAddress">0x00...0000</p>
+        </div>
+        <button class="connect-btn" id="connectWalletBtn">
+          <i class="fa-solid fa-wallet"></i> Hubungkan Dompet
+        </button>
+      </div>
+    </aside>
+
+    <!-- ══ MAIN CONTENT ══════════════════════════════════ -->
+    <main class="main-content">
+
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="page-title">
+          <h1 id="pageTitleText">Jelajahi Acara</h1>
+          <p class="page-subtitle" id="pageSubtitleText">Temukan konser musik & seminar akademis, beli tiket langsung & aman di blockchain</p>
+        </div>
+        <div class="stats-badge-container">
+          <div class="stat-badge">
+            <i class="fa-brands fa-ethereum eth-icon"></i>
+            <span id="networkBadge">Hardhat Local</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Panel 1: Jelajahi Acara (Dashboard) ────────── -->
+      <div class="content-panel active" id="dashboard-tab">
+        <div class="filter-bar">
+          <button class="filter-btn active" data-filter="all">
+            <i class="fa-solid fa-globe"></i> Semua Acara
+          </button>
+          <button class="filter-btn" data-filter="concert">
+            <i class="fa-solid fa-guitar"></i> Konser Musik
+          </button>
+          <button class="filter-btn" data-filter="seminar">
+            <i class="fa-solid fa-graduation-cap"></i> Seminar
+          </button>
+        </div>
+
+        <div class="loading-state" id="eventsLoader">
+          <div class="spinner"></div>
+          <p>Memuat daftar acara dari blockchain...</p>
+        </div>
+
+        <div class="empty-state" id="emptyStateEvents" style="display:none;">
+          <i class="fa-solid fa-calendar-xmark empty-icon"></i>
+          <h3>Belum Ada Acara</h3>
+          <p>Penyelenggara belum mendaftarkan acara. Buat acara baru di menu <strong>Kelola Acara (EO)</strong>!</p>
+        </div>
+
+        <div class="events-grid" id="eventsGrid"></div>
+      </div>
+
+      <!-- ── Panel 2: Tiket Saya ────────────────────────── -->
+      <div class="content-panel" id="my-tickets-tab">
+        <div class="loading-state" id="myTicketsLoader" style="display:none;">
+          <div class="spinner"></div>
+          <p>Memuat tiket Anda dari blockchain...</p>
+        </div>
+
+        <div class="empty-state" id="emptyStateTickets" style="display:none;">
+          <i class="fa-solid fa-receipt empty-icon"></i>
+          <h3>Tidak Ada Tiket</h3>
+          <p>Anda belum memiliki tiket terdaftar. Jelajahi acara aktif untuk membelinya!</p>
+        </div>
+
+        <div class="tickets-grid" id="myTicketsGrid"></div>
+      </div>
+
+      <!-- ── Panel 3: Kelola Acara (EO) ────────────────── -->
+      <div class="content-panel" id="manage-tab">
+        <div class="eo-layout-grid">
+
+          <!-- Form Registrasi Acara -->
+          <div class="eo-card form-section">
+            <h3><i class="fa-solid fa-circle-plus"></i> Daftarkan Acara Baru</h3>
+            <form id="createEventForm" novalidate>
+
+              <div class="form-group">
+                <label for="eventTitle">Nama / Judul Acara</label>
+                <input type="text" id="eventTitle" placeholder="Contoh: Java Jazz Festival 2025" required>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="eventType">Tipe Acara</label>
+                  <select id="eventType">
+                    <option value="0">🎵 Konser Musik</option>
+                    <option value="1">🎓 Seminar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="eventPrice">Harga Tiket (ETH)</label>
+                  <input type="number" step="0.001" min="0.001" id="eventPrice" placeholder="Contoh: 0.05" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="eventDesc">Deskripsi Acara</label>
+                <textarea id="eventDesc" rows="3" placeholder="Detail informasi mengenai penyelenggaraan acara..." required></textarea>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="eventCapacity">Kuota Tiket (Kursi)</label>
+                  <input type="number" min="1" id="eventCapacity" placeholder="Contoh: 200" required>
+                </div>
+                <div class="form-group">
+                  <label for="durationEvent">Waktu Mulai Acara</label>
+                  <select id="durationEvent">
+                    <option value="300">5 Menit lagi (Demo)</option>
+                    <option value="1800">30 Menit lagi (Tes)</option>
+                    <option value="3600">1 Jam lagi</option>
+                    <option value="86400" selected>1 Hari lagi</option>
+                    <option value="604800">7 Hari lagi</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="durationRefund">Tutup Refund (sebelum acara mulai)</label>
+                <select id="durationRefund">
+                  <option value="60">1 Menit sebelum mulai (Demo)</option>
+                  <option value="240">4 Menit sebelum mulai (Demo 5 mnt)</option>
+                  <option value="900">15 Menit sebelum mulai</option>
+                  <option value="43200" selected>12 Jam sebelum mulai</option>
+                  <option value="86400">24 Jam sebelum mulai</option>
+                </select>
+              </div>
+
+              <div class="form-info-box">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Dana penjualan ditahan dalam <strong>escrow blockchain</strong> hingga acara selesai. EO hanya bisa mencairkan setelah waktu acara berlalu.</span>
+              </div>
+
+              <button type="submit" class="submit-event-btn" id="submitEventBtn">
+                <i class="fa-solid fa-bullhorn"></i> Publikasikan Acara
+              </button>
+            </form>
+          </div>
+
+          <!-- Kolom Kanan: Check-in & Daftar Acara -->
+          <div class="eo-right-column">
+
+            <!-- Check-in Card -->
+            <div class="eo-card validation-section">
+              <h3><i class="fa-solid fa-circle-check"></i> Verifikasi Check-in</h3>
+              <p class="eo-subtext">Masukkan ID Tiket pembeli saat memasuki venue untuk menandai tiket terpakai di blockchain.</p>
+              <div class="checkin-row">
+                <input type="number" min="0" id="checkInTicketId" placeholder="ID Tiket (contoh: 0, 1, 2...)">
+                <button class="checkin-btn-action" id="checkInTicketBtn">
+                  <i class="fa-solid fa-qrcode"></i> Check-in
+                </button>
+              </div>
+            </div>
+
+            <!-- Daftar Acara EO -->
+            <div class="eo-card events-section">
+              <h3><i class="fa-solid fa-list-check"></i> Acara yang Anda Kelola</h3>
+              <div class="eo-events-list" id="eoEventsList">
+                <p class="empty-list-text">Hubungkan dompet untuk melihat acara Anda.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Panel 4: Developer Sandbox ────────────────── -->
+      <div class="content-panel" id="sandbox-tab">
+        <div class="sandbox-container">
+          <h2><i class="fa-solid fa-flask"></i> Developer Sandbox</h2>
+          <p>Alat simulasi waktu untuk melewati deadline acara, batas waktu refund, atau masa penjualan tiket pada jaringan Hardhat lokal.</p>
+
+          <div class="sandbox-grid">
+            <!-- Fast Forward -->
+            <div class="sandbox-card">
+              <h3><i class="fa-solid fa-clock"></i> Lompat Waktu Blockchain (Fast-Forward)</h3>
+              <p>Percepat waktu block Hardhat lokal untuk menguji fungsi refund kedaluwarsa, pembukaan penarikan dana, atau batas penjualan.</p>
+              <div class="sandbox-actions-grid">
+                <button class="sandbox-btn" onclick="fastForward(120)"><i class="fa-solid fa-forward"></i> +2 Menit</button>
+                <button class="sandbox-btn" onclick="fastForward(300)"><i class="fa-solid fa-forward"></i> +5 Menit</button>
+                <button class="sandbox-btn" onclick="fastForward(1800)"><i class="fa-solid fa-forward"></i> +30 Menit</button>
+                <button class="sandbox-btn" onclick="fastForward(3600)"><i class="fa-solid fa-forward"></i> +1 Jam</button>
+                <button class="sandbox-btn" onclick="fastForward(86400)"><i class="fa-solid fa-forward-fast"></i> +1 Hari</button>
+                <button class="sandbox-btn" onclick="fastForward(604800)"><i class="fa-solid fa-forward-fast"></i> +7 Hari</button>
+              </div>
+            </div>
+
+            <!-- Panduan Pengujian -->
+            <div class="sandbox-card">
+              <h3><i class="fa-solid fa-shield-halved"></i> Panduan Pengujian Sistem</h3>
+              <div class="test-guide">
+                <ol>
+                  <li>
+                    <strong>Setup Jaringan MetaMask:</strong> Tambahkan jaringan Hardhat Local
+                    <code>RPC: http://127.0.0.1:8545 | Chain ID: 31337</code>
+                  </li>
+                  <li>
+                    <strong>Import Akun Test:</strong> Salin private key dari output terminal <code>npx hardhat node</code>. Akun #0 = EO, Akun #1 = Pembeli.
+                  </li>
+                  <li>
+                    <strong>EO (Akun #0):</strong> Buka tab <strong>Kelola Acara</strong> → isi form → klik Publikasikan Acara.
+                  </li>
+                  <li>
+                    <strong>Pembeli (Akun #1):</strong> Pindah akun di MetaMask → buka tab <strong>Jelajahi Acara</strong> → klik Beli Tiket.
+                  </li>
+                  <li>
+                    <strong>Refund:</strong> Buka tab <strong>Tiket Saya</strong> → klik tombol Refund (jika masih dalam batas waktu).
+                  </li>
+                  <li>
+                    <strong>Fast-forward:</strong> Gunakan tombol di atas untuk melewati waktu acara, lalu EO dapat <em>Tarik Dana</em> di tab Kelola Acara.
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- Info Kontrak -->
+            <div class="sandbox-card contract-info-card">
+              <h3><i class="fa-solid fa-file-contract"></i> Info Smart Contract</h3>
+              <div class="contract-info-list">
+                <div class="contract-info-row">
+                  <span class="ci-label">Network</span>
+                  <span class="ci-value">Hardhat Local (Chain ID: 31337)</span>
+                </div>
+                <div class="contract-info-row">
+                  <span class="ci-label">RPC URL</span>
+                  <span class="ci-value mono">http://127.0.0.1:8545</span>
+                </div>
+                <div class="contract-info-row">
+                  <span class="ci-label">Contract</span>
+                  <span class="ci-value mono">TicketChain.sol</span>
+                </div>
+                <div class="contract-info-row">
+                  <span class="ci-label">Fitur Keamanan</span>
+                  <span class="ci-value">Anti-Scalping (1 tiket/dompet), Escrow dana, Refund otomatis</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ─── Modal Detail & Pembelian Tiket ──────────────── -->
+  <div class="modal-backdrop" id="detailModal" style="display:none;">
+    <div class="modal-container">
+      <button class="close-modal-btn" id="closeModalBtn"><i class="fa-solid fa-xmark"></i></button>
+
+      <div class="modal-header">
+        <span class="status-badge" id="modalBadge">KONSER</span>
+        <h2 id="modalTitle">Judul Acara</h2>
+        <p class="creator-address-label">Penyelenggara: <span id="modalOrganizer">0x...</span></p>
+      </div>
+
+      <div class="modal-body-grid">
+        <div class="modal-main-info">
+          <h3>Deskripsi Acara</h3>
+          <p id="modalDesc" class="modal-description-text">—</p>
+
+          <div class="event-details-table">
+            <div class="event-detail-row">
+              <span class="detail-label-inline"><i class="fa-solid fa-tag"></i> Harga Tiket</span>
+              <span class="detail-value-inline" id="modalPrice">0 ETH</span>
+            </div>
+            <div class="event-detail-row">
+              <span class="detail-label-inline"><i class="fa-solid fa-users"></i> Kapasitas</span>
+              <span class="detail-value-inline" id="modalSeats">0 / 0</span>
+            </div>
+            <div class="event-detail-row">
+              <span class="detail-label-inline"><i class="fa-solid fa-clock"></i> Waktu Acara</span>
+              <span class="detail-value-inline" id="modalTime">—</span>
+            </div>
+            <div class="event-detail-row">
+              <span class="detail-label-inline"><i class="fa-solid fa-calendar-xmark"></i> Batas Refund</span>
+              <span class="detail-value-inline" id="modalRefundTime">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-sidebar-info">
+          <div class="buy-section-box">
+            <h3>Pembelian Tiket</h3>
+            <p class="buy-notes">
+              Sistem membatasi <strong>1 tiket per dompet</strong> untuk mencegah pembelian massal oleh calo.
+              Tiket terikat permanen pada alamat dompet Anda dan tidak bisa dipindahtangankan.
+            </p>
+            <div class="buy-action-area" id="buyActionArea">
+              <!-- Dinamis berdasarkan status -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Scripts ──────────────────────────────────────── -->
+  <!-- Ethers.js v6 UMD Build -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.7.0/dist/ethers.umd.min.js"></script>
+  <!-- Connector (middleware) -->
+  <script src="../konektor/connector.js"></script>
+  <!-- App Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
